@@ -1,0 +1,27 @@
+node_modules/
+dist/
+build/
+.env
+.env.local
+*.local
+
+# server's cloned working copy of the content repo
+apps/server/data/
+
+# search index cache
+apps/server/.cache/
+
+# logs
+npm-debug.log*
+*.log
+
+# editor/OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+
+# vite
+apps/web/dist/
+.vite/

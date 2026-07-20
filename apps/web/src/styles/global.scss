@@ -1,0 +1,450 @@
+// Custom app-level theming, layered on top of PrimeReact's swapped lara-dark/light theme.css
+// (see ThemeContext) and PrimeFlex utilities. Dark is the default (see ThemeContext).
+
+:root,
+[data-theme='dark'] {
+  --app-bg: #0f1115;
+  --app-surface: #171a21;
+  --app-border: #2a2e37;
+  --app-text: #e8eaed;
+  --app-text-secondary: #a0a6b1;
+  --app-accent: #60a5fa;
+}
+
+[data-theme='light'] {
+  --app-bg: #f7f8fa;
+  --app-surface: #ffffff;
+  --app-border: #e2e5ea;
+  --app-text: #1c1f26;
+  --app-text-secondary: #565c66;
+  --app-accent: #2563eb;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--app-bg);
+  color: var(--app-text);
+  font-family:
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    Roboto,
+    Helvetica,
+    Arial,
+    sans-serif;
+}
+
+a {
+  color: var(--app-accent);
+}
+
+.app-shell {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.app-header {
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.app-main {
+  flex: 1;
+  min-height: 0;
+}
+
+.sidebar {
+  border-right: 1px solid var(--app-border);
+  background: var(--app-surface);
+  overflow-y: auto;
+
+  // PrimeReact's default Accordion padding is sized for standalone use; this is a compact nav list.
+  .p-accordion-header-link {
+    padding: 0.5rem 0.65rem;
+    font-size: 0.9rem;
+    font-weight: 600;
+
+    // Rename/delete/new-page icons only reveal on hover (or keyboard focus) of the category row.
+    .category-header-actions {
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+
+    &:hover .category-header-actions,
+    &:focus-within .category-header-actions {
+      opacity: 1;
+    }
+  }
+
+  .p-accordion-content {
+    padding: 0.4rem 0.65rem 0.6rem;
+  }
+
+  .p-accordion-tab {
+    margin-bottom: 0.15rem;
+  }
+
+  // Pages nest under a category, so they should read as visually smaller/quieter than it.
+  .sidebar-page-link {
+    font-size: 0.8rem;
+  }
+
+  // Wiki/category titles truncate instead of wrapping or pushing the action buttons around,
+  // which requires min-width: 0 since flex items don't shrink below content size by default.
+  .sidebar-title,
+  .category-title {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  // PrimeReact's own icon-button sizing (even at size="small") is too large for several of these
+  // sitting inline next to a title in a 280px-wide sidebar, it was forcing titles to wrap.
+  .sidebar-icon-btn.p-button.p-button-icon-only {
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+
+    .p-button-icon {
+      font-size: 0.7rem;
+    }
+  }
+}
+
+// Same flat, no-background icon-button treatment as the sidebar's category actions above.
+// PrimeReact's SpeedDial defaults to opaque filled circles for both the trigger and its actions.
+.page-speed-dial {
+  .p-speeddial-button.p-button.p-button-icon-only {
+    width: 1.5rem;
+    height: 1.5rem;
+    box-shadow: none;
+
+    .p-button-icon {
+      font-size: 0.7rem;
+    }
+  }
+
+  .p-speeddial-action {
+    width: 1.5rem;
+    height: 1.5rem;
+    font-size: 0.7rem;
+    background: transparent;
+    color: var(--app-text-secondary);
+    box-shadow: none;
+
+    &:hover {
+      background: transparent;
+      color: var(--app-accent);
+    }
+  }
+}
+
+.wiki-card {
+  cursor: pointer;
+  height: 100%;
+  border: 1px solid var(--app-border);
+  transition:
+    transform 0.15s ease,
+    box-shadow 0.15s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  }
+}
+
+.markdown-body {
+  line-height: 1.65;
+  max-width: 860px;
+
+  pre {
+    padding: 1rem;
+    border-radius: 6px;
+    overflow-x: auto;
+    background: var(--app-surface);
+    border: 1px solid var(--app-border);
+  }
+
+  .code-block {
+    position: relative;
+
+    // Only reveal the copy button on hover, a button pinned on every code block by default
+    // would be visual clutter, most of these pages have several.
+    .code-copy-button {
+      position: absolute;
+      top: 0.5rem;
+      right: 0.5rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 1.75rem;
+      height: 1.75rem;
+      padding: 0;
+      border: 1px solid var(--app-border);
+      border-radius: 4px;
+      background: var(--app-bg);
+      color: var(--app-text-secondary);
+      cursor: pointer;
+      opacity: 0;
+      transition:
+        opacity 0.15s ease,
+        color 0.15s ease,
+        border-color 0.15s ease;
+
+      &:hover {
+        color: var(--app-text);
+        border-color: var(--app-accent);
+      }
+    }
+
+    &:hover .code-copy-button,
+    .code-copy-button:focus {
+      opacity: 1;
+    }
+  }
+
+  code {
+    font-family:
+      'SFMono-Regular',
+      Consolas,
+      'Liberation Mono',
+      Menlo,
+      monospace;
+  }
+
+  img {
+    max-width: 100%;
+  }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+
+  th,
+  td {
+    border: 1px solid var(--app-border);
+    padding: 0.5rem 0.75rem;
+  }
+
+  blockquote {
+    border-left: 3px solid var(--app-accent);
+    margin-left: 0;
+    padding-left: 1rem;
+    color: var(--app-text-secondary);
+  }
+}
+
+.search-box-wrapper {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+}
+
+.search-box {
+  width: 640px;
+  max-width: 46vw;
+
+  // The wrapper alone stretching isn't enough, the <input> itself defaults to an intrinsic
+  // width and needs to be told to fill it. Right padding leaves room for the clear button so
+  // typed text never runs underneath it.
+  .p-autocomplete-input {
+    width: 100%;
+    padding-right: 2rem;
+  }
+}
+
+.search-box-clear {
+  position: absolute;
+  right: 0.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  color: var(--app-text-secondary);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--app-text);
+  }
+}
+
+.search-empty-suggestion {
+  padding: 0.5rem 1.25rem 0.25rem;
+
+  button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    border: none;
+    background: none;
+    padding: 0;
+    font-size: 0.85rem;
+    color: var(--app-accent);
+    cursor: pointer;
+
+    &:hover {
+      text-decoration: underline;
+    }
+
+    .pi-arrow-right {
+      font-size: 0.7rem;
+    }
+  }
+}
+
+// One divider between each result, rather than only relying on padding to separate them.
+.search-box-panel .p-autocomplete-items .p-autocomplete-item {
+  border-bottom: 1px solid var(--app-border);
+
+  &:last-child {
+    border-bottom: none;
+  }
+}
+
+.search-result-item {
+  padding: 0.5rem 0.25rem;
+}
+
+// Flex row (not inline text) so the pi-angle-right icons sit on the same baseline as the
+// surrounding text instead of floating above/below it, which inline icon-font glyphs tend to do.
+// Colored as one unit (breadcrumb segments + page title) so the whole trail reads as clearly
+// distinct from the snippet/content text below it, not just the page title on its own.
+.search-result-path {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.8rem;
+  color: var(--app-accent);
+
+  .pi-angle-right {
+    font-size: 0.65rem;
+    opacity: 0.7;
+  }
+}
+
+.search-result-page-title {
+  font-weight: 600;
+  color: var(--app-accent);
+}
+
+.search-result-snippet {
+  font-size: 0.8rem;
+  color: var(--app-text-secondary);
+  margin-top: 0.15rem;
+}
+
+// A glow instead of a solid highlight block, so a match stands out without visually chopping
+// up the surrounding text with a background box. Tight blur radii keep it a crisp glow rather
+// than a soft fog bleeding into neighboring characters.
+.search-highlight {
+  background: none;
+  color: #4ade80;
+  font-weight: 700;
+  text-shadow:
+    0 0 1px rgba(74, 222, 128, 0.95),
+    0 0 4px rgba(74, 222, 128, 0.65);
+}
+
+.wysiwyg-editor-wrapper {
+  border: 1px solid var(--app-border);
+  border-radius: 6px;
+  overflow: hidden;
+}
+
+.editor-toolbar {
+  padding: 0.4rem 0.5rem;
+  border-bottom: 1px solid var(--app-border);
+  background: var(--app-surface);
+}
+
+.toolbar-divider {
+  width: 1px;
+  align-self: stretch;
+  margin: 0.25rem 0.35rem;
+  background: var(--app-border);
+}
+
+.toolbar-button-active {
+  background: var(--app-accent) !important;
+  color: #fff !important;
+}
+
+.wysiwyg-editor {
+  height: 100%;
+  overflow-y: auto;
+  padding: 1rem;
+  // extends .markdown-body's typography so WYSIWYG content looks the same as the rendered preview
+  @extend .markdown-body;
+
+  .ProseMirror {
+    outline: none;
+    min-height: 100%;
+
+    table {
+      border-collapse: collapse;
+      table-layout: fixed;
+      width: 100%;
+      margin: 0.75rem 0;
+      overflow: hidden;
+
+      td,
+      th {
+        min-width: 1em;
+        border: 1px solid var(--app-border);
+        padding: 6px 8px;
+        vertical-align: top;
+        box-sizing: border-box;
+        position: relative;
+      }
+
+      th {
+        font-weight: bold;
+        text-align: left;
+        background-color: var(--app-surface);
+      }
+
+      .selectedCell:after {
+        z-index: 2;
+        position: absolute;
+        content: '';
+        inset: 0;
+        background: rgba(96, 165, 250, 0.2);
+        pointer-events: none;
+      }
+
+      .column-resize-handle {
+        position: absolute;
+        right: -2px;
+        top: 0;
+        bottom: -2px;
+        width: 4px;
+        background-color: var(--app-accent);
+        pointer-events: none;
+      }
+    }
+
+    &.resize-cursor {
+      cursor: col-resize;
+    }
+  }
+}
